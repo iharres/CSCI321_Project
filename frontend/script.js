@@ -742,6 +742,48 @@ document
 // LOAD PORTFOLIO
 // ======================================================
 
+function walletMoney(value) {
+    return typeof value === "number" && Number.isFinite(value)
+        ? value.toLocaleString("en-US", {style:"currency",currency:"USD"})
+        : "—";
+}
+
+function walletEscape(value) {
+    return String(value ?? "").replace(/[&<>"']/g, c => ({
+        "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
+    }[c]));
+}
+
+function renderWalletSummary(portfolio) {
+    document.getElementById("total-cost").textContent = "Cost: " + walletMoney(portfolio.totalCost);
+    document.getElementById("current-value").textContent = walletMoney(portfolio.currentValue);
+    document.getElementById("profit").textContent = walletMoney(portfolio.profit);
+    document.getElementById("set-count").textContent = String(portfolio.sets.length);
+    const rate = portfolio.totalCost > 0 ? 100 * portfolio.profit / portfolio.totalCost : null;
+    document.getElementById("portfolio-return").textContent = Number.isFinite(rate)
+        ? (rate >= 0 ? "+" : "") + rate.toFixed(2) + "% return on cost" : "Return unavailable (zero cost)";
+    const top = document.getElementById("top-holdings");
+    top.replaceChildren();
+    const sorted = [...portfolio.sets].sort((a,b) => b.currentValue - a.currentValue).slice(0,4);
+    if (!sorted.length) {
+        const p = document.createElement("p");
+        p.className = "wallet-empty";
+        p.textContent = "No holdings yet.";
+        top.append(p);
+    }
+    sorted.forEach((set, i) => {
+        const sealed = set.condition === "NEW" || set.condition === "N";
+        const color = ["red","blue","green","yellow"][i];
+        const row = document.createElement("div");
+        row.className = "row";
+        row.innerHTML = `<div class="set-name"><span class="swatch" style="background:var(--${color})"></span>
+            <span>${walletEscape(set.setNumber)} ${walletEscape(set.name)}</span>
+            <span class="badge ${sealed ? "new" : "used"}">${sealed ? "New / Sealed" : "Built / Used"}</span></div>
+            <div class="row-right"><span class="price">${walletMoney(set.currentValue)}</span><span class="delta ${set.profit >= 0 ? "up" : "down"}">${walletMoney(set.profit)}</span></div>`;
+        top.append(row);
+    });
+}
+
 async function loadPortfolio() {
 
     try {
@@ -786,42 +828,17 @@ async function loadPortfolio() {
             await response.json();
 
 
-        console.log(
-            "Portfolio:",
-            portfolio
-        );
+        renderWalletSummary(portfolio);
 
+        const container = document.getElementById("lego-container");
+        container.replaceChildren();
 
-        document
-            .getElementById("total-cost")
-            .innerHTML =
-                "Total Cost: $" +
-                portfolio.totalCost.toFixed(2);
-
-
-        document
-            .getElementById("current-value")
-            .innerHTML =
-                "Current Value: $" +
-                portfolio.currentValue.toFixed(2);
-
-
-        document
-            .getElementById("profit")
-            .innerHTML =
-                "Profit: $" +
-                portfolio.profit.toFixed(2);
-
-
-        const container =
-            document.getElementById(
-                "lego-container"
-            );
-
-
-        container.innerHTML =
-            "";
-
+        if (!portfolio.sets.length) {
+            const empty = document.createElement("p");
+            empty.className = "wallet-empty";
+            empty.textContent = "No sets yet. Add a set to start tracking your collection.";
+            container.appendChild(empty);
+        }
 
         portfolio.sets.forEach(
             set => {
@@ -836,53 +853,25 @@ async function loadPortfolio() {
                     "lego-set";
 
 
+                const sealed = set.condition === "NEW" || set.condition === "N";
+                const gainClass = set.profit >= 0 ? "up" : "down";
                 legoCard.innerHTML = `
-                    <h3>
-                        ${set.name}
-                    </h3>
-
-                    <p>
-                        Set #${set.setNumber}
-                    </p>
-
-                    <p>
-                        Condition:
-                        ${
-                            set.condition === "NEW" ||
-                            set.condition === "N"
-                                ? "New / Sealed"
-                                : "Built / Used"
-                        }
-                    </p>
-
-                    <p>
-                        Purchase Price:
-                        $${set.purchasePrice.toFixed(2)}
-                    </p>
-
-                    <p>
-                        Estimated Value:
-                        $${set.currentValue.toFixed(2)}
-                    </p>
-
-                    <p>
-                        Profit:
-                        $${set.profit.toFixed(2)}
-                    </p>
-
-                    <button
-                        class="history-button"
-                        data-id="${set.id}">
-                        Price History
-                    </button>
-
-                    <button
-                        class="remove-button"
-                        data-id="${set.id}">
-                        Remove
-                    </button>
+                    <div class="wallet-card-brick" aria-hidden="true"><span></span><span></span><span></span></div>
+                    <div class="wallet-card-body">
+                        <div class="wallet-card-number">SET #${walletEscape(set.setNumber)}</div>
+                        <h3>${walletEscape(set.name)}</h3>
+                        <span class="badge ${sealed ? "new" : "used"}">${sealed ? "New / Sealed" : "Built / Used"}</span>
+                        <dl class="wallet-card-data">
+                            <dt>Purchase price</dt><dd>${walletMoney(set.purchasePrice)}</dd>
+                            <dt>Estimated value</dt><dd>${walletMoney(set.currentValue)}</dd>
+                            <dt>Unrealized gain</dt><dd class="delta ${gainClass}">${walletMoney(set.profit)}</dd>
+                        </dl>
+                        <div class="wallet-card-actions">
+                            <button type="button" class="history-button">Price History</button>
+                            <button type="button" class="remove-button">Remove</button>
+                        </div>
+                    </div>
                 `;
-
 
                 container.appendChild(
                     legoCard
@@ -1402,9 +1391,9 @@ function renderPriceHistoryChart(
         ];
 
 
-    const lineColor = "#16a34a";
+    const lineColor = "#1e7a3d";
 
-    const fillColor = "rgba(22, 163, 74, 0.08)";
+    const fillColor = "rgba(30, 122, 61, 0.10)";
 
 
     if (priceHistoryChart) {
@@ -1598,8 +1587,8 @@ function updatePriceChange(
 
     changeDisplay.style.color =
         dollarChange >= 0
-            ? "#22c55e"
-            : "#ef4444";
+            ? "#1e7a3d"
+            : "#c31f2c";
 }
 
 
@@ -1847,11 +1836,11 @@ function renderPortfolioHistoryChart(
 
 
         const lineColor =
-            "#16a34a";
+            "#1e7a3d";
 
 
     const fillColor =
-        "rgba(22, 163, 74, 0.08)";  
+        "rgba(30, 122, 61, 0.10)";  
 
 
     if (portfolioHistoryChart) {
@@ -2053,8 +2042,8 @@ function updatePortfolioHistoryChange(
 
     changeDisplay.style.color =
         dollarChange >= 0
-            ? "#22c55e"
-            : "#ef4444";
+            ? "#1e7a3d"
+            : "#c31f2c";
 }
 
 

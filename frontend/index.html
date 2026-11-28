@@ -1,213 +1,113 @@
 <!DOCTYPE html>
-
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>LEGO Portfolio</title>
-    <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Brick Wallet | Your LEGO portfolio</title>
+  <link rel="stylesheet" href="main/style.css">
+  <link rel="stylesheet" href="style.css">
 </head>
-
-<body>
-
-<header>
-    <h1>Brick Wallet</h1>
-
-
-
-    
-<div id="account-area">
-
-    <!-- Logged out -->
-    <button id="login-button">Log In</button>
-
-    <div id="login-dropdown" style="display: none;">
-
-        <h3>Log In</h3>
-
-        <input
-            type="text"
-            id="login-username"
-            placeholder="Username"
-        >
-
-        <input
-            type="password"
-            id="login-password"
-            placeholder="Password"
-        >
-
-        <button id="submit-login">Log In</button>
-
-        <p id="login-message"></p>
-
+<body class="wallet-dashboard">
+<div class="container">
+  <nav class="wallet-nav" aria-label="Main navigation">
+    <a class="logo" href="#collection"><span class="mark" aria-hidden="true"></span> Brick Wallet</a>
+    <div class="nav-links">
+      <a class="active" href="#collection">Collection</a>
+      <a href="#performance">Insights</a>
+      <a href="#add-set">Add a Set</a>
+    </div>
+    <div class="nav-right" id="account-area">
+      <a class="wallet-nav-cta" href="#add-set">+ Add a Set</a>
+      <button id="login-button" type="button">Log In</button>
+      <div id="login-dropdown" class="wallet-account-menu" style="display:none">
+        <h3>Welcome back</h3>
+        <p class="muted-copy">Log in to your Brick Wallet account.</p>
+        <label for="login-username">Username</label>
+        <input type="text" id="login-username" autocomplete="username" placeholder="Username">
+        <label for="login-password">Password</label>
+        <input type="password" id="login-password" autocomplete="current-password" placeholder="Password">
+        <button id="submit-login" type="button">Log In</button>
+        <p id="login-message" role="status"></p>
         <hr>
-
-        <h3>Register</h3>
-
-        <input
-            type="text"
-            id="register-username"
-            placeholder="Username"
-        >
-
-        <input
-            type="password"
-            id="register-password"
-            placeholder="Password"
-        >
-
-        <button id="submit-register">Register</button>
-
-        <p id="register-message"></p>
-
-    </div>
-
-    <!-- Logged in -->
-    <div id="user-area" style="display: none;">
-
-        <button id="username-button"></button>
-
-        <div id="user-dropdown" style="display: none;">
-            <button id="logout-button">Log Out</button>
+        <h3>Create an account</h3>
+        <label for="register-username">Username</label>
+        <input type="text" id="register-username" autocomplete="username" placeholder="Choose a username">
+        <label for="register-password">Password</label>
+        <input type="password" id="register-password" autocomplete="new-password" placeholder="Choose a password">
+        <button id="submit-register" type="button">Register</button>
+        <p id="register-message" role="status"></p>
+      </div>
+      <div id="user-area" style="display:none">
+        <button id="username-button" type="button" class="wallet-user-button"></button>
+        <div id="user-dropdown" class="wallet-account-menu compact" style="display:none">
+          <button id="logout-button" type="button">Log Out</button>
         </div>
-
+      </div>
     </div>
-
+  </nav>
+  <main id="collection">
+    <div class="hero">
+      <div class="hero-inner">
+        <span class="eyebrow">Your collection, valued live</span>
+        <h1>Brick Wallet</h1>
+        <p>Track your LEGO collection like a stock portfolio — real market pricing, matched by condition, updated automatically.</p>
+        <a class="hero-cta" href="#add-set"><span class="stud-pair" aria-hidden="true"><span></span><span></span></span> Manage your collection</a>
+      </div>
+    </div>
+    <section class="stat-row" aria-label="Portfolio summary">
+      <div class="stat"><div class="label">Portfolio Value</div><div class="value" id="current-value">—</div><div class="sub" id="total-cost">Sign in to see your cost</div></div>
+      <div class="stat"><div class="label">Sets Tracked</div><div class="value" id="set-count">—</div><div class="sub">Sets in your portfolio</div></div>
+      <div class="stat"><div class="label">Unrealized Gain</div><div class="value" id="profit">—</div><div class="sub" id="portfolio-return">Return on cost</div></div>
+    </section>
+    <section id="performance" class="portfolio-history-section">
+      <div class="portfolio-history-header">
+        <div><span class="wallet-kicker">Portfolio insights</span><h2>Portfolio Performance</h2><div id="portfolio-history-change"></div></div>
+        <div class="portfolio-period-buttons" aria-label="Portfolio chart period">
+          <button class="portfolio-period-button" data-period="1M" type="button">1M</button>
+          <button class="portfolio-period-button" data-period="3M" type="button">3M</button>
+          <button class="portfolio-period-button active" data-period="6M" type="button">6M</button>
+          <button class="portfolio-period-button" data-period="12M" type="button">12M</button>
+        </div>
+      </div>
+      <div class="portfolio-chart-container"><canvas id="portfolio-history-chart"></canvas></div>
+      <p id="portfolio-history-message" role="status">Sign in to view your portfolio history.</p>
+      <p class="muted-copy wallet-history-note">Historical chart reflects the reconstructed market value of current holdings, not past account balances.</p>
+    </section>
+    <section aria-labelledby="top-title">
+      <div class="section-head"><h2 id="top-title">Top Holdings</h2><a class="view-all" href="#holdings">View all →</a></div>
+      <div class="list" id="top-holdings"><p class="wallet-empty">Log in to see your highest-value sets.</p></div>
+    </section>
+    <section id="holdings" aria-labelledby="sets-title">
+      <div class="section-head"><h2 id="sets-title">Your Sets</h2><span class="view-all">Collection overview</span></div>
+      <div class="grid wallet-grid" id="lego-container"><p class="wallet-empty">Log in to see your collection.</p></div>
+    </section>
+    <section id="add-set" aria-labelledby="add-title">
+      <div class="section-head"><h2 id="add-title">Add a Set</h2><span class="view-all">Build your portfolio</span></div>
+      <div class="wallet-add-panel">
+        <div class="wallet-scan">
+          <span class="wallet-kicker">AI-assisted identification</span>
+          <h3>Scan a LEGO box</h3>
+          <p class="muted-copy">Upload a photo to identify the set number automatically.</p>
+          <label for="lego-image">Box image</label>
+          <input type="file" id="lego-image" accept="image/*">
+          <button type="button" id="scan-image-button">Scan Set Number</button>
+          <p id="scan-status" role="status"></p>
+        </div>
+        <div class="wallet-entry">
+          <span class="wallet-kicker">Manual entry</span><h3>Set information</h3>
+          <label for="set-number">Set number</label>
+          <input type="text" id="set-number" placeholder="e.g. 10294">
+          <label for="purchase-price">Purchase price ($)</label>
+          <input type="number" id="purchase-price" min="0" step="0.01" placeholder="0.00">
+          <label for="condition">Condition</label>
+          <select id="condition"><option value="NEW">New / Sealed</option><option value="USED">Built / Used</option></select>
+          <button type="button" id="add-set-button">Add Set</button>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="wallet-footer"><strong>Brick Wallet</strong><span>Market estimates based on BrickLink sales. Actual sale prices may vary.</span></footer>
 </div>
-
-
-</header>
-
-<section class="portfolio-history-section">
-
-    <div class="portfolio-history-header">
-
-        <div>
-            <h2>Portfolio Performance</h2>
-
-            <div id="portfolio-history-change">
-            </div>
-        </div>
-
-        <div class="portfolio-period-buttons">
-
-            <button
-                class="portfolio-period-button"
-                data-period="1M">
-                1M
-            </button>
-
-            <button
-                class="portfolio-period-button"
-                data-period="3M">
-                3M
-            </button>
-
-            <button
-                class="portfolio-period-button active"
-                data-period="6M">
-                6M
-            </button>
-
-            <button
-                class="portfolio-period-button"
-                data-period="12M">
-                12M
-            </button>
-
-        </div>
-
-    </div>
-
-
-    <div class="portfolio-chart-container">
-
-        <canvas id="portfolio-history-chart">
-        </canvas>
-
-    </div>
-
-
-    <p id="portfolio-history-message">
-    </p>
-
-</section>
-
-<section>
-    <h2>Add LEGO Set</h2>
-
-
-<!-- LEGO Box Scanner -->
-<h3>Scan LEGO Box</h3>
-
-<input
-    type="file"
-    id="lego-image"
-    accept="image/*"
->
-
-<button id="scan-image-button">
-    Scan Set Number
-</button>
-
-<p id="scan-status"></p>
-
-
-<!-- Set Information -->
-<input
-    type="text"
-    id="set-number"
-    placeholder="Set Number"
->
-
-<input
-    type="number"
-    id="purchase-price"
-    placeholder="Purchase Price"
->
-
-<select id="condition">
-    <option value="NEW">New / Sealed</option>
-    <option value="USED">Built / Used</option>
-</select>
-
-<button id="add-set-button">
-    Add Set
-</button>
-
-
-</section>
-
-<section class="summary">
-
-
-<h2>Portfolio Summary</h2>
-
-<p id="total-cost">
-    Total Cost: $0
-</p>
-
-<p id="current-value">
-    Current Value: $0
-</p>
-
-<p id="profit">
-    Profit: $0
-</p>
-
-
-</section>
-
-<section>
-
-
-<h2>My Sets</h2>
-
-<div id="lego-container"></div>
-
-
-</section>
 <div id="price-history-modal" class="price-history-modal">
 
     <div class="price-history-content">
@@ -267,8 +167,8 @@
 
 </div>
 
+
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script src="script.js"></script>
-
 </body>
 </html>
