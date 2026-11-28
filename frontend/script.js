@@ -526,6 +526,10 @@ document
 
             await loadPortfolio();
 
+            // Load the selected portfolio history immediately after sign-in.
+            const activePeriod = document.querySelector(".portfolio-period-button.active");
+            await loadPortfolioHistory(activePeriod?.dataset.period || "6M");
+
 
         } catch (error) {
 
