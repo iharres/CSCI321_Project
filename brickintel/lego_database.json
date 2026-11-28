@@ -1,0 +1,12 @@
+[
+ {"number":"10294","name":"Titanic","theme":"Icons","tags":"ship display large historical ocean liner", "description":"Large display-oriented model of the RMS Titanic."},
+ {"number":"75313","name":"AT-AT","theme":"Star Wars","tags":"UCS walker display imperial", "description":"Ultimate Collector Series Imperial walker."},
+ {"number":"21330","name":"Home Alone","theme":"Ideas","tags":"house movie christmas holiday display", "description":"Display model inspired by the Home Alone film."},
+ {"number":"10302","name":"Optimus Prime","theme":"Icons","tags":"transformers robot truck display", "description":"Transformers character model with conversion between robot and truck."},
+ {"number":"75192","name":"Millennium Falcon","theme":"Star Wars","tags":"UCS spaceship display collector", "description":"Ultimate Collector Series Millennium Falcon."},
+ {"number":"10307","name":"Eiffel Tower","theme":"Icons","tags":"paris architecture landmark tower display", "description":"Large architectural display model of the Eiffel Tower."},
+ {"number":"21325","name":"Medieval Blacksmith","theme":"Ideas","tags":"castle medieval house display", "description":"Medieval-themed blacksmith building."},
+ {"number":"10316","name":"The Lord of the Rings: Rivendell","theme":"Icons","tags":"fantasy LOTR elven architecture display", "description":"Display set depicting Rivendell from The Lord of the Rings."},
+ {"number":"42143","name":"Ferrari Daytona SP3","theme":"Technic","tags":"car vehicle supercar automotive", "description":"Technic model of a Ferrari Daytona SP3."},
+ {"number":"21058","name":"Great Pyramid of Giza","theme":"Architecture","tags":"egypt landmark display historical", "description":"Architecture model of the Great Pyramid of Giza."}
+]

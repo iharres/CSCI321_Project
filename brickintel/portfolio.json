@@ -1,0 +1,10 @@
+{
+  "source": "Illustrative classroom demo; not verified market quotes or actual holdings",
+  "currency": "USD",
+  "sets": [
+    {"number": "10294", "name": "Titanic", "theme": "Icons", "quantity": 1, "unit_cost": 500, "unit_value": 700},
+    {"number": "75313", "name": "AT-AT", "theme": "Star Wars", "quantity": 1, "unit_cost": 700, "unit_value": 820},
+    {"number": "21330", "name": "Home Alone", "theme": "Ideas", "quantity": 1, "unit_cost": 250, "unit_value": 300},
+    {"number": "10302", "name": "Optimus Prime", "theme": "Icons", "quantity": 2, "unit_cost": 150, "unit_value": 140}
+  ]
+}
