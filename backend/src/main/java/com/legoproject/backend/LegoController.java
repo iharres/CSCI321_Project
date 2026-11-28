@@ -6,6 +6,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
+import java.time.LocalDate;
 
 @RestController
 public class LegoController {
@@ -99,6 +100,11 @@ public class LegoController {
         String setNumber = request.getSetNumber();
         double purchasePrice = request.getPurchasePrice();
         String condition = request.getCondition();
+        LocalDate purchaseDate = request.getPurchaseDate() == null ? LocalDate.now() : request.getPurchaseDate();
+        validatePurchaseDate(purchaseDate);
+        if (!Double.isFinite(purchasePrice) || purchasePrice < 0) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid purchase price");
+        }
 
         String name =
                 brickLinkService.getSetName(setNumber);
@@ -122,6 +128,7 @@ public class LegoController {
         );
 
         set.setCondition(condition);
+        set.setPurchaseDate(purchaseDate);
 
         portfolioService.addSet(
                 set,
@@ -248,6 +255,34 @@ public class LegoController {
         );
     }
 
+
+    @PutMapping("/api/sets/{id}/purchase-date")
+    public void updatePurchaseDate(@PathVariable("id") Long id,
+            @RequestBody PurchaseDateRequest request, Authentication authentication) {
+        User user = getAuthenticatedUser(authentication);
+        validatePurchaseDate(request.purchaseDate());
+        try {
+            portfolioService.updatePurchaseDate(id, user.getId(), request.purchaseDate());
+        } catch (IllegalArgumentException e) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "LEGO set not found");
+        }
+    }
+
+    public record PurchaseDateRequest(LocalDate purchaseDate) {}
+
+    private void validatePurchaseDate(LocalDate date) {
+        if (date == null || date.isAfter(LocalDate.now())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Enter a valid purchase date that is not in the future");
+        }
+    }
+
+    @GetMapping("/api/portfolio/investment-history")
+    public InvestmentHistoryResponse getInvestmentHistory(
+            @RequestParam(name = "period", defaultValue = "6M") String period,
+            Authentication authentication) throws Exception {
+        User user = getAuthenticatedUser(authentication);
+        return portfolioHistoryService.getInvestmentHistory(user.getId(), period);
+    }
 
     // ======================================================
     // BRICKLINK PRICE GUIDE

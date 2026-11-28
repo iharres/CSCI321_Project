@@ -746,6 +746,13 @@ document
 // LOAD PORTFOLIO
 // ======================================================
 
+function localToday() {
+    const d = new Date();
+    return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");
+}
+function activePortfolioPeriod() {
+    return document.querySelector(".portfolio-period-button.active")?.dataset.period || "6M";
+}
 function walletMoney(value) {
     return typeof value === "number" && Number.isFinite(value)
         ? value.toLocaleString("en-US", {style:"currency",currency:"USD"})
@@ -870,6 +877,11 @@ async function loadPortfolio() {
                             <dt>Estimated value</dt><dd>${walletMoney(set.currentValue)}</dd>
                             <dt>Unrealized gain</dt><dd class="delta ${gainClass}">${walletMoney(set.profit)}</dd>
                         </dl>
+                        <div class="wallet-date-edit">
+                            <label>Purchase date <input type="date" class="holding-purchase-date" max="${localToday()}" value="${walletEscape(set.purchaseDate || "")}"></label>
+                            <button type="button" class="save-purchase-date">Save date</button>
+                            <small class="holding-date-status" role="status">${set.purchaseDate ? "" : "Date needed for invested-capital history"}</small>
+                        </div>
                         <div class="wallet-card-actions">
                             <button type="button" class="history-button">Price History</button>
                             <button type="button" class="remove-button">Remove</button>
@@ -896,6 +908,29 @@ async function loadPortfolio() {
                         );
                     }
                 );
+
+                const dateInput = legoCard.querySelector(".holding-purchase-date");
+                const dateButton = legoCard.querySelector(".save-purchase-date");
+                const dateStatus = legoCard.querySelector(".holding-date-status");
+                dateButton.addEventListener("click", async () => {
+                    if (!dateInput.value || dateInput.value > localToday()) {
+                        dateStatus.textContent = "Enter a valid purchase date.";
+                        return;
+                    }
+                    dateButton.disabled = true;
+                    try {
+                        if (!csrfToken && !await refreshCsrfToken()) throw new Error("Security initialization failed.");
+                        const res = await fetch(`${API_URL}/api/sets/${set.id}/purchase-date`, {
+                            method:"PUT", credentials:"include",
+                            headers:{"Content-Type":"application/json",...getCsrfHeaders()},
+                            body:JSON.stringify({purchaseDate:dateInput.value})
+                        });
+                        if (!res.ok) throw new Error("Could not save date. Check the backend and session.");
+                        await loadPortfolio();
+                        await loadPortfolioHistory(activePortfolioPeriod());
+                    } catch (error) { dateStatus.textContent = error.message; }
+                    finally { dateButton.disabled = false; }
+                });
 
                 const removeButton =
                     legoCard.querySelector(
@@ -962,6 +997,7 @@ async function loadPortfolio() {
 
 
                             await loadPortfolio();
+                            await loadPortfolioHistory(activePortfolioPeriod());
 
 
                         } catch (error) {
@@ -1076,7 +1112,15 @@ document
             true;
 
 
+        const purchaseDate = document.getElementById("purchase-date").value;
+        if (!purchaseDate || purchaseDate > localToday()) {
+            alert("Enter a valid purchase date.");
+            button.textContent = "Add Set";
+            button.disabled = false;
+            return;
+        }
         const newSet = {
+            purchaseDate,
 
             setNumber:
                 setNumber,
@@ -1155,7 +1199,9 @@ document
                 .textContent = "";
 
 
+            document.getElementById("purchase-date").value = localToday();
             await loadPortfolio();
+            await loadPortfolioHistory(activePortfolioPeriod());
 
 
         } catch (error) {
@@ -1690,366 +1736,56 @@ let portfolioHistoryChart = null;
 // LOAD PORTFOLIO HISTORY
 // ======================================================
 
+let walletHistoryRequest = 0;
 async function loadPortfolioHistory(period = "6M") {
-
-    const message =
-        document.getElementById(
-            "portfolio-history-message"
-        );
-
-
-    const changeDisplay =
-        document.getElementById(
-            "portfolio-history-change"
-        );
-
-
-    message.textContent =
-        "Loading portfolio history...";
-
-
-    changeDisplay.textContent =
-        "";
-
-
+    const request = ++walletHistoryRequest;
+    const message = document.getElementById("portfolio-history-message");
+    const changeDisplay = document.getElementById("portfolio-history-change");
+    message.textContent = "Loading portfolio history...";
+    changeDisplay.textContent = "";
     try {
-
-        const response = await fetch(
-            `${API_URL}/api/portfolio/history?period=${period}`,
-            {
-                method: "GET",
-                credentials: "include"
-            }
-        );
-
-
-        if (!response.ok) {
-
-            throw new Error(
-                "Could not load portfolio history."
-            );
+        const response = await fetch(`${API_URL}/api/portfolio/investment-history?period=${encodeURIComponent(period)}`, {method:"GET",credentials:"include"});
+        if (!response.ok) throw new Error("Could not load portfolio history.");
+        const data = await response.json();
+        if (request !== walletHistoryRequest) return;
+        const points = Array.isArray(data.points) ? data.points : [];
+        if (portfolioHistoryChart) {portfolioHistoryChart.destroy();portfolioHistoryChart=null;}
+        if (data.undatedHoldings > 0) {
+            message.textContent = `Add purchase dates to ${data.undatedHoldings} holding(s) below to enable invested-capital history. Showing reconstructed market history only.`;
+        } else {
+            message.textContent = points.length ? "Gaps indicate unavailable historical market estimates." : "Add a set to start your history.";
         }
-
-
-        const history =
-            await response.json();
-
-
-        console.log(
-            "Portfolio history:",
-            history
-        );
-
-
-        if (
-            !history ||
-            history.length === 0
-        ) {
-
-            message.textContent =
-                "No portfolio history is available yet.";
-
-
-            if (portfolioHistoryChart) {
-
-                portfolioHistoryChart.destroy();
-
-                portfolioHistoryChart =
-                    null;
-            }
-
-
-            return;
+        if (!points.length) return;
+        renderPortfolioHistoryChart(points,data.dated);
+        const last=points[points.length-1];
+        if(data.dated && Number.isFinite(last.value) && Number.isFinite(last.investedCapital)){
+            const gain=last.value-last.investedCapital;
+            const rate=last.investedCapital>0 ? ` (${(100*gain/last.investedCapital).toFixed(2)}%)` : "";
+            changeDisplay.textContent="Unrealized gain: "+walletMoney(gain)+rate;
+            changeDisplay.style.color=gain>=0?"#1e7a3d":"#c31f2c";
+        }else if(!data.dated){
+            changeDisplay.textContent="Reconstructed market value";
+            changeDisplay.style.color="#24231c";
         }
-
-
-        message.textContent =
-            "";
-
-
-        renderPortfolioHistoryChart(
-            history
-        );
-
-
-        updatePortfolioHistoryChange(
-            history
-        );
-
-
-    } catch (error) {
-
-        console.error(
-            "Portfolio history error:",
-            error
-        );
-
-
-        message.textContent =
-            "There was a problem loading portfolio history.";
+    } catch(error){
+        if(request!==walletHistoryRequest)return;
+        console.error("Portfolio history error:",error);
+        if(portfolioHistoryChart){portfolioHistoryChart.destroy();portfolioHistoryChart=null;}
+        message.textContent="Could not load portfolio history. Confirm the updated Java backend is running.";
     }
 }
 
-
-// ======================================================
-// RENDER PORTFOLIO GRAPH
-// ======================================================
-
-function renderPortfolioHistoryChart(
-        history) {
-
-    const canvas =
-        document.getElementById(
-            "portfolio-history-chart"
-        );
-
-
-    const labels =
-        history.map(point => {
-
-            const date =
-                new Date(
-                    point.date + "T00:00:00"
-                );
-
-
-            return date.toLocaleDateString(
-                undefined,
-                {
-                    month: "short",
-                    day: "numeric"
-                }
-            );
-        });
-
-
-    const values =
-        history.map(
-            point => point.value
-        );
-
-
-    const firstValue =
-        values[0];
-
-
-    const lastValue =
-        values[
-            values.length - 1
-        ];
-
-
-        const lineColor =
-            "#1e7a3d";
-
-
-    const fillColor =
-        "rgba(30, 122, 61, 0.10)";  
-
-
-    if (portfolioHistoryChart) {
-
-        portfolioHistoryChart.destroy();
-    }
-
-
-    portfolioHistoryChart =
-        new Chart(
-            canvas,
-            {
-
-                type: "line",
-
-                data: {
-
-                    labels: labels,
-
-                    datasets: [
-                        {
-
-                            label:
-                                "Portfolio Value",
-
-                            data:
-                                values,
-
-                            borderColor:
-                                lineColor,
-
-                            backgroundColor:
-                                fillColor,
-
-                            fill:
-                                true,
-
-                            tension:
-                                0.25,
-
-                            pointRadius:
-                                3,
-
-                            pointHoverRadius:
-                                7,
-
-                            borderWidth:
-                                3
-                        }
-                    ]
-                },
-
-
-                options: {
-
-                    responsive:
-                        true,
-
-                    maintainAspectRatio:
-                        false,
-
-                    interaction: {
-
-                        intersect:
-                            false,
-
-                        mode:
-                            "index"
-                    },
-
-
-                    plugins: {
-
-                        legend: {
-                            display: false
-                        },
-
-
-                        tooltip: {
-
-                            callbacks: {
-
-                                label:
-                                    function(context) {
-
-                                        return (
-                                            "Portfolio Value: $" +
-                                            context.parsed.y
-                                                .toFixed(2)
-                                        );
-                                    }
-                            }
-                        }
-                    },
-
-
-            scales: {
-
-                  x: {
-                    grid: {
-                     display: false
-                  },
-
-               border: {
-                    display: false
-                },
-
-                ticks: {
-                   color: "#6b7280"
-                   }
-     },
-
-
-    y: {
-
-        border: {
-            display: false
-        },
-
-        grid: {
-            color: "#f0f0f0"
-        },
-
-        ticks: {
-
-            color: "#6b7280",
-
-            callback:
-                function(value) {
-
-                    return (
-                        "$" +
-                        value
-                    );
-                }
-                }
-             }
-            }
-                }
-            }
-        );
+function renderPortfolioHistoryChart(history,dated){
+    const canvas=document.getElementById("portfolio-history-chart");
+    const labels=history.map(p=>p.date);
+    const datasets=[{label:"Market value (estimated)",data:history.map(p=>p.value),borderColor:"#1e7a3d",backgroundColor:"#1e7a3d",fill:false,tension:0,pointRadius:0,pointHoverRadius:5,borderWidth:3,spanGaps:false}];
+    if(dated)datasets.push({label:"Invested capital",data:history.map(p=>p.investedCapital),borderColor:"#1a5fb4",backgroundColor:"#1a5fb4",fill:false,stepped:"after",pointRadius:0,pointHoverRadius:5,borderWidth:2});
+    portfolioHistoryChart=new Chart(canvas,{type:"line",data:{labels,datasets},options:{
+        responsive:true,maintainAspectRatio:false,interaction:{intersect:false,mode:"index"},
+        plugins:{legend:{display:true,position:"bottom",labels:{usePointStyle:true}},tooltip:{callbacks:{label:ctx=>ctx.dataset.label+": "+walletMoney(ctx.parsed.y)}}},
+        scales:{x:{grid:{display:false},ticks:{maxTicksLimit:8,callback:function(value){return new Date(this.getLabelForValue(value)+"T00:00:00").toLocaleDateString(undefined,{month:"short",day:"numeric"});}}},y:{beginAtZero:true,grid:{color:"#f0f0f0"},ticks:{callback:value=>walletMoney(value)}}}
+    }});
 }
-
-
-// ======================================================
-// PORTFOLIO CHANGE
-// ======================================================
-
-function updatePortfolioHistoryChange(
-        history) {
-
-    const changeDisplay =
-        document.getElementById(
-            "portfolio-history-change"
-        );
-
-
-    if (history.length < 2) {
-
-        changeDisplay.textContent =
-            "Not enough history to calculate change.";
-
-        return;
-    }
-
-
-    const firstValue =
-        history[0].value;
-
-
-    const lastValue =
-        history[
-            history.length - 1
-        ].value;
-
-
-    const dollarChange =
-        lastValue - firstValue;
-
-
-    const percentChange =
-        firstValue === 0
-            ? 0
-            : (
-                dollarChange /
-                firstValue
-            ) * 100;
-
-
-    const sign =
-        dollarChange >= 0
-            ? "+"
-            : "";
-
-
-    changeDisplay.textContent =
-        `${sign}$${dollarChange.toFixed(2)} (${sign}${percentChange.toFixed(2)}%)`;
-
-
-    changeDisplay.style.color =
-        dollarChange >= 0
-            ? "#1e7a3d"
-            : "#c31f2c";
-}
-
 
 // ======================================================
 // PORTFOLIO PERIOD BUTTONS
@@ -2123,4 +1859,6 @@ async function startApplication() {
 }
 
 
+document.getElementById("purchase-date").value = localToday();
+document.getElementById("purchase-date").max = localToday();
 startApplication();

@@ -1,10 +1,13 @@
 package com.legoproject.backend;
 
+import java.time.LocalDate;
+
 public class AddSetRequest {
 
     private String setNumber;
     private double purchasePrice;
     private String condition;
+    private LocalDate purchaseDate;
 
     public AddSetRequest() {
     }
@@ -24,6 +27,9 @@ public class AddSetRequest {
     public void setPurchasePrice(double purchasePrice) {
         this.purchasePrice = purchasePrice;
     }
+
+    public LocalDate getPurchaseDate() { return purchaseDate; }
+    public void setPurchaseDate(LocalDate purchaseDate) { this.purchaseDate = purchaseDate; }
 
     public String getCondition() {
         return condition;
