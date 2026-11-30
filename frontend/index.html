@@ -34,9 +34,15 @@
         <h3>Create an account</h3>
         <label for="register-username">Username</label>
         <input type="text" id="register-username" autocomplete="username" placeholder="Choose a username">
+        <label for="register-email">Email address</label>
+        <input type="email" id="register-email" autocomplete="email" placeholder="Email address" maxlength="254">
         <label for="register-password">Password</label>
         <input type="password" id="register-password" autocomplete="new-password" placeholder="Choose a password">
+        <label for="register-confirm">Confirm password</label>
+        <input type="password" id="register-confirm" autocomplete="new-password" placeholder="Confirm password">
         <button id="submit-register" type="button">Register</button>
+        <button id="resend-verification" type="button">Resend verification</button>
+        <p class="muted-copy">To resend, enter your registered username and password above.</p>
         <p id="register-message" role="status"></p>
       </div>
       <div id="user-area" style="display:none">

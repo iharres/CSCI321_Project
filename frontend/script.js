@@ -475,9 +475,9 @@ document
 
             if (!response.ok) {
 
-                throw new Error(
-                    "Invalid username or password"
-                );
+                const details = await response.json().catch(() => ({}));
+                throw new Error(response.status === 403 && details.message
+                    ? details.message : "Invalid username or password");
             }
 
 
@@ -550,124 +550,44 @@ document
 // REGISTER
 // ======================================================
 
-document
-    .getElementById("submit-register")
-    .addEventListener("click", async () => {
-
-        const username =
-            document
-                .getElementById("register-username")
-                .value
-                .trim();
-
-        const password =
-            document.getElementById(
-                "register-password"
-            ).value;
-
-        const message =
-            document.getElementById(
-                "register-message"
-            );
-
-
-        if (!username || !password) {
-
-            message.textContent =
-                "Enter a username and password.";
-
-            return;
+async function submitRegistration(resend) {
+    const username = document.getElementById("register-username").value.trim();
+    const email = document.getElementById("register-email").value.trim();
+    const password = document.getElementById("register-password").value;
+    const confirm = document.getElementById("register-confirm").value;
+    const message = document.getElementById("register-message");
+    if (!username || !password || (!resend && (!email || password !== confirm || password.length < 8))) {
+        message.textContent = resend ? "Enter your registered username and password." : "Enter a username, valid email, and matching passwords of at least 8 characters.";
+        return;
+    }
+    const buttons = [document.getElementById("submit-register"), document.getElementById("resend-verification")];
+    buttons.forEach(b => b.disabled = true);
+    message.textContent = "Sending verification email...";
+    try {
+        if (!csrfToken && !await refreshCsrfToken()) throw Error("Security initialization failed.");
+        const response = await fetch(API_URL + (resend ? "/api/resend-verification" : "/api/register"), {
+            method:"POST", credentials:"include",
+            headers:{"Content-Type":"application/json", ...getCsrfHeaders()},
+            body:JSON.stringify(resend ? {username,password} : {username,email,password})
+        });
+        if (!response.ok) {
+            const errors = {400:"Check your email, username, and password, or confirm the account still needs verification.",401:"Invalid username or password.",403:"Security check failed. Refresh and try again.",409:"Username or email already exists.",429:"Wait 60 seconds before requesting another verification email.",503:"Email sending is not configured on the backend."};
+            throw Error(errors[response.status] || "Registration or email request failed.");
         }
-
-
-        if (!csrfToken) {
-
-            const csrfLoaded =
-                await refreshCsrfToken();
-
-
-            if (!csrfLoaded) {
-
-                message.textContent =
-                    "Security initialization failed.";
-
-                return;
-            }
+        const result = await response.json();
+        message.textContent = result.message || "Check your email.";
+        if (result.emailSent) {
+            document.getElementById("register-password").value = "";
+            document.getElementById("register-confirm").value = "";
         }
-
-
-        try {
-
-            const response = await fetch(
-                `${API_URL}/api/register`,
-                {
-                    method: "POST",
-
-                    credentials: "include",
-
-                    headers: {
-                        "Content-Type":
-                            "application/json",
-
-                        ...getCsrfHeaders()
-                    },
-
-                    body: JSON.stringify({
-                        username: username,
-                        password: password
-                    })
-                }
-            );
-
-
-            if (!response.ok) {
-
-                if (response.status === 409) {
-
-                    throw new Error(
-                        "Username already exists"
-                    );
-                }
-
-
-                throw new Error(
-                    "Registration failed"
-                );
-            }
-
-
-            const user =
-                await response.json();
-
-
-            console.log(
-                "Registered user:",
-                user
-            );
-
-
-            message.textContent =
-                "Account created! You can now log in.";
-
-
-            document.getElementById(
-                "register-password"
-            ).value = "";
-
-
-        } catch (error) {
-
-            console.error(
-                "Registration error:",
-                error
-            );
-
-
-            message.textContent =
-                error.message;
-        }
-
-    });
+    } catch(error) {
+        message.textContent = error.message;
+    } finally {
+        buttons.forEach(b => b.disabled = false);
+    }
+}
+document.getElementById("submit-register").addEventListener("click", () => submitRegistration(false));
+document.getElementById("resend-verification").addEventListener("click", () => submitRegistration(true));
 
 
 // ======================================================

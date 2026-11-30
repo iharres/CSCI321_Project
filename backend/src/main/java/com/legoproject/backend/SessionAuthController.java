@@ -81,6 +81,11 @@ public class SessionAuthController {
         }
 
 
+        if (user.emailPending()) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body(Map.of("message", "Verify your email before logging in. You can resend the link using the registration form."));
+        }
+
         Authentication authentication =
                 UsernamePasswordAuthenticationToken.authenticated(
                         user.getUsername(),
