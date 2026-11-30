@@ -38,6 +38,13 @@ public class BrickLinkService {
     }
 
     public BrickLinkPriceGuide getPriceGuide(String setNumber, String condition) throws Exception {
+        return getMarketQuote(setNumber, condition).guide();
+    }
+
+    // Keep the original price-guide response unchanged for Brick Wallet and BrickIntel.
+    public record MarketQuote(BrickLinkPriceGuide guide, String currencyCode, String reportedCondition) {}
+
+    public MarketQuote getMarketQuote(String setNumber, String condition) throws Exception {
 
         String brickLinkCondition;
 
@@ -62,6 +69,9 @@ public class BrickLinkService {
         String response = service.execute(request).getBody();
 
         JsonNode data = objectMapper.readTree(response).get("data");
+        if (data == null || !data.isObject()) {
+            throw new java.io.IOException("BrickLink did not return price data");
+        }
 
         BrickLinkPriceGuide priceGuide = new BrickLinkPriceGuide();
 
@@ -114,7 +124,9 @@ public class BrickLinkService {
         priceGuide.setSales(sales);
 
 
-        return priceGuide;
+        String currency = data.path("currency_code").asText("");
+        String reportedCondition = data.path("new_or_used").asText("");
+        return new MarketQuote(priceGuide, currency, reportedCondition);
     }
 
     public String getSetName(String setNumber) throws Exception {

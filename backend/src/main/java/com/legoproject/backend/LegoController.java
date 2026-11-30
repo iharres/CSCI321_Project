@@ -303,6 +303,32 @@ public class LegoController {
     }
 
 
+    // Standalone market research; read-only, no portfolio mutation.
+    @GetMapping("/api/bricklink/market/{setNumber}")
+    public MarketplaceQuote getMarketplaceQuote(
+            @PathVariable("setNumber") String setNumber,
+            @RequestParam(name = "condition", defaultValue = "NEW") String condition) {
+        if (!setNumber.matches("[0-9]{4,7}") || !("NEW".equals(condition) || "USED".equals(condition))) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid set number or condition");
+        }
+        try {
+            BrickLinkService.MarketQuote quote = brickLinkService.getMarketQuote(setNumber, condition);
+            String name;
+            try {
+                name = brickLinkService.getSetName(setNumber);
+            } catch (Exception e) {
+                name = "LEGO set " + setNumber;
+            }
+            return new MarketplaceQuote(setNumber, name, condition,
+                    quote.reportedCondition(), quote.currencyCode(), quote.guide());
+        } catch (Exception e) {
+            throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "BrickLink market data unavailable");
+        }
+    }
+
+    public record MarketplaceQuote(String setNumber, String name, String requestedCondition,
+            String reportedCondition, String currencyCode, BrickLinkPriceGuide guide) {}
+
     // ======================================================
     // BRICKLINK MEDIAN PRICE
     // ======================================================

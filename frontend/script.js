@@ -1861,4 +1861,14 @@ async function startApplication() {
 
 document.getElementById("purchase-date").value = localToday();
 document.getElementById("purchase-date").max = localToday();
+// Prefill manual entry from Marketplace, but never create a holding automatically.
+const marketParams = new URLSearchParams(window.location.search);
+const marketSet = marketParams.get("set");
+const marketCondition = marketParams.get("condition");
+if (marketSet && /^[0-9]{4,7}$/.test(marketSet)) {
+    document.getElementById("set-number").value = marketSet;
+    if (marketCondition === "NEW" || marketCondition === "USED") {
+        document.getElementById("condition").value = marketCondition;
+    }
+}
 startApplication();
