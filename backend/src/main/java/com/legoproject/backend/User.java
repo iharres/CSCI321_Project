@@ -1,6 +1,9 @@
 package com.legoproject.backend;
 
 import jakarta.persistence.Entity;
+import jakarta.persistence.Column;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import java.time.Instant;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -14,8 +17,33 @@ public class User {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(unique = true)
     private String username;
     private String password;
+
+    // Null email identifies a legacy account created before verification.
+    @Column(unique = true, length = 254)
+    private String email;
+    private Boolean emailVerified;
+    @Column(unique = true, length = 64)
+    private String verificationTokenHash;
+    private Instant verificationExpiresAt;
+    private Instant verificationSentAt;
+
+    String emailAddress() { return email; }
+    boolean emailPending() { return email != null && !Boolean.TRUE.equals(emailVerified); }
+    Instant lastVerificationSent() { return verificationSentAt; }
+
+    void requireEmailVerification(String normalizedEmail) {
+        email = normalizedEmail;
+        emailVerified = false;
+    }
+
+    void issueVerification(String hash, Instant sentAt, Instant expiresAt) {
+        verificationTokenHash = hash;
+        verificationSentAt = sentAt;
+        verificationExpiresAt = expiresAt;
+    }
 
     public User() {
     }
@@ -33,6 +61,7 @@ public class User {
         return username;
     }
 
+    @JsonIgnore
     public String getPassword() {
         return password;
     }

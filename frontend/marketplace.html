@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Marketplace | Brick Wallet</title>
+  <link rel="stylesheet" href="main/style.css">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="marketplace.css">
+</head>
+<body class="wallet-dashboard market-page">
+<div class="container">
+  <nav class="wallet-nav" aria-label="Main navigation">
+    <a class="logo" href="index.html"><span class="mark" aria-hidden="true"></span> Brick Wallet</a>
+    <div class="nav-links">
+      <a href="index.html#collection">Collection</a>
+      <a class="active" href="marketplace.html" aria-current="page">Marketplace</a>
+      <a href="index.html#performance">Insights</a>
+    </div>
+    <div class="nav-right">
+      <a class="wallet-user-button" href="http://127.0.0.1:8766/" target="_blank" rel="noopener noreferrer">BrickIntel AI ↗</a>
+      <a class="wallet-nav-cta" href="index.html#add-set">+ Add a Set</a>
+    </div>
+  </nav>
+  <main>
+    <section class="market-hero">
+      <span class="eyebrow">Explore before you invest</span>
+      <h1>Marketplace</h1>
+      <p>Research the LEGO secondary market without adding anything to your collection.</p>
+      <form id="market-search" class="market-search">
+        <div><label for="market-number">LEGO set number</label><input id="market-number" type="text" placeholder="e.g. 10294" required pattern="[0-9]{4,7}(-1)?" maxlength="9" inputmode="numeric"></div>
+        <div><label for="market-condition">Condition</label><select id="market-condition"><option value="NEW">New / Sealed</option><option value="USED">Built / Used</option></select></div>
+        <button type="submit" id="market-submit">Research set</button>
+      </form>
+      <div class="market-examples"><span>Try a set:</span><button type="button" data-set="10294">Titanic</button><button type="button" data-set="75192">Millennium Falcon</button><button type="button" data-set="10281">Bonsai Tree</button></div>
+    </section>
+    <p id="market-status" role="status" aria-live="polite" class="market-status">Enter a set number to get started. Prices are based on recorded BrickLink sales, not active listings.</p>
+    <div id="market-results" hidden>
+      <section class="market-heading">
+        <div><span class="wallet-kicker" id="market-set-label"></span><h2 id="market-name"></h2><p id="market-meta" class="muted-copy"></p></div>
+        <a id="market-add" class="market-primary" href="index.html#add-set">Add to collection →</a>
+      </section>
+      <div class="market-stats">
+        <div class="stat"><div class="label">Average sold price</div><div class="value" id="market-avg">—</div><div class="sub">BrickLink price guide</div></div>
+        <div class="stat"><div class="label">Median transaction</div><div class="value" id="market-median">—</div><div class="sub">Returned sales records</div></div>
+        <div class="stat"><div class="label">Recorded sales</div><div class="value" id="market-count">—</div><div class="sub" id="market-units"></div></div>
+      </div>
+      <div class="market-detail-grid">
+        <section class="market-panel">
+          <div class="market-panel-head"><div><span class="wallet-kicker">Recorded transactions</span><h2>Historical Sale Prices</h2></div>
+            <div id="market-periods" class="portfolio-period-buttons" aria-label="Chart date range">
+              <button type="button" class="portfolio-period-button" data-period="1">1M</button><button type="button" class="portfolio-period-button" data-period="3">3M</button><button type="button" class="portfolio-period-button active" data-period="6">6M</button><button type="button" class="portfolio-period-button" data-period="12">12M</button><button type="button" class="portfolio-period-button" data-period="ALL">All</button>
+            </div>
+          </div>
+          <div class="market-chart"><canvas id="market-chart"></canvas></div>
+          <p id="market-chart-note" class="muted-copy" role="status"></p>
+        </section>
+        <section class="market-panel">
+          <span class="wallet-kicker">Market statistics</span><h2>Price range</h2>
+          <dl class="market-range">
+            <dt>Minimum</dt><dd id="market-min">—</dd>
+            <dt>Maximum</dt><dd id="market-max">—</dd>
+            <dt>Quantity-weighted average</dt><dd id="market-weighted">—</dd>
+            <dt>Latest transaction</dt><dd id="market-latest">—</dd>
+            <dt>Latest recorded sale date</dt><dd id="market-latest-date">—</dd>
+            <dt>Transactions in last 90 days</dt><dd id="market-activity">—</dd>
+          </dl>
+          <p class="muted-copy">Price-guide statistics cover the returned guide, not the selected chart period.</p>
+        </section>
+      </div>
+      <section class="market-panel market-score">
+        <span class="wallet-kicker">Experimental quantitative research</span><h2>BrickIntel Investment Score</h2>
+        <div class="market-score-grid"><div class="market-score-main"><strong id="market-score">—</strong><span>/ 100</span><p id="market-score-status" role="status"></p></div><div id="market-factors"></div></div>
+        <p class="muted-copy">Uses the same 40% momentum, 30% consistency, 30% activity methodology as BrickIntel. Requires at least 10 valid dated sales. Not backtested; not a forecast or recommendation. Activity counts are limited to the records returned. Missing currency or condition makes the score provisional.</p>
+      </section>
+      <section class="market-panel">
+        <div class="market-panel-head"><div><span class="wallet-kicker">BrickLink sold history</span><h2>Recent Sales</h2></div><span id="market-table-count" class="muted-copy"></span></div>
+        <div class="market-table-scroll"><table class="market-table"><thead><tr><th>Sale date (UTC)</th><th>Unit price</th><th>Quantity</th><th>Seller country</th></tr></thead><tbody id="market-sales"></tbody></table></div>
+        <p class="muted-copy">Individual transactions, newest first. This table shows up to 25 of the returned valid records regardless of chart range.</p>
+      </section>
+      <p class="muted-copy market-disclaimer">Source: BrickLink sold-price guide through Brick Wallet's backend. Data may be incomplete, delayed, or unavailable. Prices are not guaranteed sale proceeds and exclude fees.</p>
+    </div>
+  </main>
+  <footer class="wallet-footer"><strong>Brick Wallet</strong><span>Independent LEGO collectibles research.</span></footer>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="marketplace.js"></script>
+</body></html>

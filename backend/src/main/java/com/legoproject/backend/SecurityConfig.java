@@ -103,6 +103,8 @@ public class SecurityConfig {
                                 .requestMatchers(
                                         "/api/csrf",
                                         "/api/register",
+                                        "/api/verify-email",
+                                        "/api/resend-verification",
                                         "/api/login",
                                         "/api/session/login",
                                         "/api/session/me",

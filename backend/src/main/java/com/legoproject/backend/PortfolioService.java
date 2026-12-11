@@ -1,5 +1,7 @@
 package com.legoproject.backend;
 
+import java.time.LocalDate;
+
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -155,6 +157,12 @@ public class PortfolioService {
         throw new IllegalArgumentException(
                 "LEGO set not found or does not belong to this user"
         );
+    }
+
+    public void updatePurchaseDate(Long id, Long userId, LocalDate date) {
+        LegoSet set = getSetForUser(id, userId);
+        set.setPurchaseDate(date);
+        legoSetRepository.save(set);
     }
 
     public LegoSet getSetForUser(

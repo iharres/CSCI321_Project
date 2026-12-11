@@ -1,0 +1,43 @@
+/* Marketplace-only styles; dashboard and chatbot are untouched. */
+.market-page [hidden]{display:none!important}
+.market-hero{background:var(--ink);color:white;border-radius:18px;padding:30px 26px;margin-top:8px}
+.market-hero .eyebrow{color:var(--yellow);font:600 12px 'IBM Plex Mono',monospace;text-transform:uppercase;letter-spacing:.1em}
+.market-hero h1{font-size:clamp(30px,5vw,44px);margin-top:8px}
+.market-hero p{color:#efe9d8;line-height:1.5;max-width:60ch}
+.market-search{display:grid;grid-template-columns:1fr 180px auto;gap:12px;align-items:end;margin-top:22px}
+.market-search label{display:block;font-size:12px;font-weight:600;margin-bottom:6px;color:#efe9d8}
+.market-search input,.market-search select{display:block;min-width:0;width:100%;height:43px;border:1px solid #ffffff40;border-radius:8px;background:white;color:var(--ink);padding:9px}
+.market-search button,.market-primary{background:var(--red);color:white!important;border:0;border-radius:8px;padding:12px 16px;font-weight:700!important;font-size:14px!important;white-space:nowrap;text-decoration:none;box-shadow:0 4px 0 #0003}
+.market-search button:disabled{opacity:.6}
+.market-examples{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:18px;color:#efe9d8;font-size:12px}
+.market-examples button{background:#ffffff16;border:1px solid #ffffff35;border-radius:6px;padding:6px 9px;color:white;font-size:12px}
+.market-status{min-height:20px;font-size:14px;color:var(--ink-dim);margin:20px 0}
+.market-status.error{color:var(--red);font-weight:600}
+.market-heading{display:flex;justify-content:space-between;align-items:center;gap:15px;margin:26px 0 16px;flex-wrap:wrap}
+.market-heading h2{font-size:clamp(20px,4vw,28px)}
+.market-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:20px}
+.market-panel{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:20px;min-width:0;margin-bottom:18px}
+.market-panel h2{font-size:18px;line-height:1.4}
+.market-detail-grid{display:grid;grid-template-columns: minmax(0,2fr) minmax(0,1fr);gap:16px}
+.market-panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.market-chart{height:290px;position:relative;margin-top:20px}
+.market-range{display:grid;grid-template-columns:1fr auto;gap:14px 8px;font-size:13px;margin:24px 0}
+.market-range dt{color:var(--ink-dim)}
+.market-range dd{margin:0;text-align:right;font:600 12px 'IBM Plex Mono',monospace;overflow-wrap:anywhere}
+.market-score-grid{display:grid;grid-template-columns:180px 1fr;gap:24px;align-items:center;margin-top:18px}
+.market-score-main{border-right:1px solid var(--line);padding-right:18px}
+.market-score-main strong{display:block;font:700 38px 'IBM Plex Mono',monospace;color:var(--blue)}
+.market-score-main span,.market-score-main p{font-size:12px;color:var(--ink-dim)}
+.market-factor{margin:12px 0}
+.market-factor-label{display:flex;justify-content:space-between;gap:8px;font-size:13px}
+.market-factor-bar{background:var(--cream);height:8px;border-radius:10px;overflow:hidden;margin-top:6px}
+.market-factor-bar span{display:block;height:100%;border-radius:10px}
+.market-factor p{font-size:11px;color:var(--ink-dim);margin:5px 0}
+.market-table-scroll{overflow:auto;margin-top:16px}
+.market-table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:13px}
+.market-table th,.market-table td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--line)}
+.market-table th{color:var(--ink-dim);font-size:11px;text-transform:uppercase;letter-spacing:.05em}
+.market-table td:nth-child(2){font:600 13px 'IBM Plex Mono',monospace}
+.market-disclaimer{margin:24px 0}
+@media(max-width:800px){.market-detail-grid{grid-template-columns:1fr}.market-search{grid-template-columns:1fr 1fr}.market-search button{grid-column:1/-1}}
+@media(max-width:520px){.market-stats,.market-search,.market-score-grid{grid-template-columns:1fr}.market-score-main{border-right:0;border-bottom:1px solid var(--line);padding:0 0 14px}.market-hero,.market-panel{padding:16px}.market-chart{height:240px}}

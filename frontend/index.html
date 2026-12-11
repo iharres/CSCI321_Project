@@ -13,10 +13,12 @@
     <a class="logo" href="#collection"><span class="mark" aria-hidden="true"></span> Brick Wallet</a>
     <div class="nav-links">
       <a class="active" href="#collection">Collection</a>
+      <a href="marketplace.html">Marketplace</a>
       <a href="#performance">Insights</a>
       <a href="#add-set">Add a Set</a>
     </div>
     <div class="nav-right" id="account-area">
+      <a class="wallet-user-button" href="http://127.0.0.1:8766/" target="_blank" rel="noopener noreferrer">BrickIntel AI ↗</a>
       <a class="wallet-nav-cta" href="#add-set">+ Add a Set</a>
       <button id="login-button" type="button">Log In</button>
       <div id="login-dropdown" class="wallet-account-menu" style="display:none">
@@ -32,9 +34,15 @@
         <h3>Create an account</h3>
         <label for="register-username">Username</label>
         <input type="text" id="register-username" autocomplete="username" placeholder="Choose a username">
+        <label for="register-email">Email address</label>
+        <input type="email" id="register-email" autocomplete="email" placeholder="Email address" maxlength="254">
         <label for="register-password">Password</label>
         <input type="password" id="register-password" autocomplete="new-password" placeholder="Choose a password">
+        <label for="register-confirm">Confirm password</label>
+        <input type="password" id="register-confirm" autocomplete="new-password" placeholder="Confirm password">
         <button id="submit-register" type="button">Register</button>
+        <button id="resend-verification" type="button">Resend verification</button>
+        <p class="muted-copy">To resend, enter your registered username and password above.</p>
         <p id="register-message" role="status"></p>
       </div>
       <div id="user-area" style="display:none">
@@ -71,7 +79,7 @@
       </div>
       <div class="portfolio-chart-container"><canvas id="portfolio-history-chart"></canvas></div>
       <p id="portfolio-history-message" role="status">Sign in to view your portfolio history.</p>
-      <p class="muted-copy wallet-history-note">Historical chart reflects the reconstructed market value of current holdings, not past account balances.</p>
+      <p class="muted-copy wallet-history-note">Estimated market value and purchase cost of current holdings; removed sets are excluded. Missing historical prices are not invented.</p>
     </section>
     <section aria-labelledby="top-title">
       <div class="section-head"><h2 id="top-title">Top Holdings</h2><a class="view-all" href="#holdings">View all →</a></div>
@@ -99,6 +107,8 @@
           <input type="text" id="set-number" placeholder="e.g. 10294">
           <label for="purchase-price">Purchase price ($)</label>
           <input type="number" id="purchase-price" min="0" step="0.01" placeholder="0.00">
+          <label for="purchase-date">Purchase date</label>
+          <input type="date" id="purchase-date" required>
           <label for="condition">Condition</label>
           <select id="condition"><option value="NEW">New / Sealed</option><option value="USED">Built / Used</option></select>
           <button type="button" id="add-set-button">Add Set</button>

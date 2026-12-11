@@ -6,6 +6,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
+import java.time.LocalDate;
 
 @RestController
 public class LegoController {
@@ -99,6 +100,11 @@ public class LegoController {
         String setNumber = request.getSetNumber();
         double purchasePrice = request.getPurchasePrice();
         String condition = request.getCondition();
+        LocalDate purchaseDate = request.getPurchaseDate() == null ? LocalDate.now() : request.getPurchaseDate();
+        validatePurchaseDate(purchaseDate);
+        if (!Double.isFinite(purchasePrice) || purchasePrice < 0) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid purchase price");
+        }
 
         String name =
                 brickLinkService.getSetName(setNumber);
@@ -122,6 +128,7 @@ public class LegoController {
         );
 
         set.setCondition(condition);
+        set.setPurchaseDate(purchaseDate);
 
         portfolioService.addSet(
                 set,
@@ -249,6 +256,34 @@ public class LegoController {
     }
 
 
+    @PutMapping("/api/sets/{id}/purchase-date")
+    public void updatePurchaseDate(@PathVariable("id") Long id,
+            @RequestBody PurchaseDateRequest request, Authentication authentication) {
+        User user = getAuthenticatedUser(authentication);
+        validatePurchaseDate(request.purchaseDate());
+        try {
+            portfolioService.updatePurchaseDate(id, user.getId(), request.purchaseDate());
+        } catch (IllegalArgumentException e) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "LEGO set not found");
+        }
+    }
+
+    public record PurchaseDateRequest(LocalDate purchaseDate) {}
+
+    private void validatePurchaseDate(LocalDate date) {
+        if (date == null || date.isAfter(LocalDate.now())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Enter a valid purchase date that is not in the future");
+        }
+    }
+
+    @GetMapping("/api/portfolio/investment-history")
+    public InvestmentHistoryResponse getInvestmentHistory(
+            @RequestParam(name = "period", defaultValue = "6M") String period,
+            Authentication authentication) throws Exception {
+        User user = getAuthenticatedUser(authentication);
+        return portfolioHistoryService.getInvestmentHistory(user.getId(), period);
+    }
+
     // ======================================================
     // BRICKLINK PRICE GUIDE
     // ======================================================
@@ -267,6 +302,32 @@ public class LegoController {
         );
     }
 
+
+    // Standalone market research; read-only, no portfolio mutation.
+    @GetMapping("/api/bricklink/market/{setNumber}")
+    public MarketplaceQuote getMarketplaceQuote(
+            @PathVariable("setNumber") String setNumber,
+            @RequestParam(name = "condition", defaultValue = "NEW") String condition) {
+        if (!setNumber.matches("[0-9]{4,7}") || !("NEW".equals(condition) || "USED".equals(condition))) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid set number or condition");
+        }
+        try {
+            BrickLinkService.MarketQuote quote = brickLinkService.getMarketQuote(setNumber, condition);
+            String name;
+            try {
+                name = brickLinkService.getSetName(setNumber);
+            } catch (Exception e) {
+                name = "LEGO set " + setNumber;
+            }
+            return new MarketplaceQuote(setNumber, name, condition,
+                    quote.reportedCondition(), quote.currencyCode(), quote.guide());
+        } catch (Exception e) {
+            throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "BrickLink market data unavailable");
+        }
+    }
+
+    public record MarketplaceQuote(String setNumber, String name, String requestedCondition,
+            String reportedCondition, String currencyCode, BrickLinkPriceGuide guide) {}
 
     // ======================================================
     // BRICKLINK MEDIAN PRICE

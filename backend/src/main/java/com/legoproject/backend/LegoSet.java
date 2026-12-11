@@ -1,5 +1,7 @@
 package com.legoproject.backend;
 
+import java.time.LocalDate;
+
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -19,6 +21,7 @@ public class LegoSet {
     private double purchasePrice;
     private double currentValue;
     private String condition;
+    private LocalDate purchaseDate;
 
     @ManyToOne
     @JoinColumn(name = "user_id")
@@ -53,6 +56,9 @@ public class LegoSet {
     public double getCurrentValue() {
         return currentValue;
     }
+
+    public LocalDate getPurchaseDate() { return purchaseDate; }
+    public void setPurchaseDate(LocalDate purchaseDate) { this.purchaseDate = purchaseDate; }
 
     public String getCondition() {
         return condition;
